@@ -134,46 +134,97 @@ export function InputGroup({ prefix, suffix, children, className }: {
   );
 }
 
-/** Six boxes, one code. Typing advances, Backspace retreats, a paste fills the row. */
-export function InputOtp({ length = 6, onComplete }: { length?: number; onComplete?: (code: string) => void }) {
-  const [digits, setDigits] = useState<string[]>(Array.from({ length }, () => ""));
+/** Six boxes, one code. Typing advances, Backspace clears and retreats, a paste fills the row. */
+export function InputOtp({ length = 6, onComplete, state = "idle", className }: {
+  length?: number;
+  onComplete?: (code: string) => void;
+  /** Drive the cell treatment from the verification result you get back. */
+  state?: "idle" | "error" | "success";
+  className?: string;
+}) {
+  const [digits, setDigits] = useState<string[]>(() => Array.from({ length }, () => ""));
+  const [active, setActive] = useState(0);
+  const [stagger, setStagger] = useState(false);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
-  const set = (index: number, value: string) => {
+  const staggerTimer = useRef<number | null>(null);
+
+  useEffect(() => () => { if (staggerTimer.current) window.clearTimeout(staggerTimer.current); }, []);
+
+  const focusAt = (index: number) => {
+    const clamped = Math.max(0, Math.min(length - 1, index));
+    refs.current[clamped]?.focus();
+    setActive(clamped);
+  };
+
+  const commit = (next: string[]) => {
+    setDigits(next);
+    if (next.every(Boolean)) onComplete?.(next.join(""));
+  };
+
+  const type = (index: number, value: string) => {
     const digit = value.replace(/\D/g, "").slice(-1);
     const next = digits.slice();
     next[index] = digit;
+    commit(next);
+    if (digit && index < length - 1) focusAt(index + 1);
+  };
+
+  const clear = (index: number) => {
+    if (digits[index]) {
+      const next = digits.slice();
+      next[index] = "";
+      setDigits(next);
+      return;
+    }
+    if (index === 0) return;
+    const next = digits.slice();
+    next[index - 1] = "";
     setDigits(next);
-    if (digit && index < length - 1) refs.current[index + 1]?.focus();
-    if (next.every(Boolean)) onComplete?.(next.join(""));
+    focusAt(index - 1);
   };
-  const back = (index: number) => {
-    if (digits[index]) return;
-    if (index > 0) refs.current[index - 1]?.focus();
+
+  const paste = (text: string) => {
+    const pasted = text.replace(/\D/g, "").slice(0, length);
+    if (!pasted) return;
+    setStagger(true);
+    if (staggerTimer.current) window.clearTimeout(staggerTimer.current);
+    staggerTimer.current = window.setTimeout(() => setStagger(false), 26 * length + 260);
+    commit(Array.from({ length }, (_, i) => pasted[i] ?? ""));
+    focusAt(Math.min(pasted.length, length - 1));
   };
+
+  const complete = digits.every(Boolean);
   return (
-    <div className="otp" role="group" aria-label="One-time code">
+    <div className={cn("otp", className)} role="group" aria-label="One-time code"
+      data-state={state} data-complete={complete ? "true" : undefined}>
       {digits.map((digit, index) => (
-        <input
-          key={index}
-          ref={(node) => { refs.current[index] = node; }}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={1}
-          value={digit}
-          aria-label={"Digit " + (index + 1)}
-          onChange={(event) => set(index, event.target.value)}
-          onKeyDown={(event) => { if (event.key === "Backspace") back(index); }}
-          onPaste={(event) => {
-            const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
-            if (!pasted) return;
-            event.preventDefault();
-            const next = Array.from({ length }, (_, i) => pasted[i] || "");
-            setDigits(next);
-            refs.current[Math.min(pasted.length, length - 1)]?.focus();
-            if (pasted.length === length) onComplete?.(pasted);
-          }}
-          onFocus={(event) => event.target.select()}
-        />
+        <span key={index} className="otp-slot" data-active={active === index ? "true" : undefined}>
+          <input
+            ref={(node) => { refs.current[index] = node; }}
+            className="otp-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={1}
+            value={digit}
+            aria-label={"Digit " + (index + 1)}
+            onChange={(event) => type(index, event.target.value)}
+            onFocus={(event) => { setActive(index); event.target.select(); }}
+            onBlur={() => setActive((current) => (current === index ? -1 : current))}
+            onKeyDown={(event) => {
+              if (event.key === "Backspace") { event.preventDefault(); clear(index); }
+              if (event.key === "ArrowLeft") { event.preventDefault(); focusAt(index - 1); }
+              if (event.key === "ArrowRight") { event.preventDefault(); focusAt(index + 1); }
+            }}
+            onPaste={(event) => { event.preventDefault(); paste(event.clipboardData.getData("text")); }}
+          />
+          {digit ? (
+            <span key={digit} aria-hidden="true" className="otp-digit"
+              style={stagger ? { animationDelay: index * 26 + "ms" } : undefined}>{digit}</span>
+          ) : active === index ? (
+            <span className="otp-caret" aria-hidden="true" />
+          ) : null}
+        </span>
       ))}
     </div>
   );

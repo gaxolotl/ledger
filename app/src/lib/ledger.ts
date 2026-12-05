@@ -1367,6 +1367,18 @@ export function initLedger(): void {
     });
   }
 
+  /* Chips leave the row on their own clock, so the neighbours close the gap after
+     the chip has gone instead of in the same frame. */
+  function removeChip(chip) {
+    if (!chip || chip.classList.contains("is-leaving")) return;
+    chip.classList.add("is-leaving");
+    setTimeout(function () { chip.remove(); }, 150);
+  }
+  function enterChip(chip) {
+    chip.dataset.enter = "true";
+    setTimeout(function () { delete chip.dataset.enter; }, 200);
+  }
+
   function wireChips(root) {
     $$(".chip[aria-pressed]", root || document).forEach(function (chip) {
       if (chip.dataset.wired) return;
@@ -1388,8 +1400,9 @@ export function initLedger(): void {
     $$(".chip-remove", root || document).forEach(function (btn) {
       if (btn.dataset.wired) return;
       btn.dataset.wired = "1";
-      btn.addEventListener("click", function () {
-        btn.closest(".chip").remove();
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        removeChip(btn.closest(".chip"));
       });
     });
   }
@@ -2106,10 +2119,10 @@ export function initLedger(): void {
         '<i class="ico menu-check" data-i="check"></i>';
       b.addEventListener("click", function () {
         var chip = host.querySelector(
-          '.chip[data-value="' + label.value + '"]',
+          '.chip[data-value="' + label.value + '"]:not(.is-leaving)',
         );
         if (chip) {
-          chip.remove();
+          removeChip(chip);
           b.setAttribute("aria-checked", "false");
           return;
         }
@@ -2127,10 +2140,11 @@ export function initLedger(): void {
         newChip
           .querySelector(".chip-remove")
           .addEventListener("click", function () {
-            newChip.remove();
+            removeChip(newChip);
           });
         host.insertBefore(newChip, trigger);
         hydrateIcons(newChip);
+        enterChip(newChip);
         b.setAttribute("aria-checked", "true");
       });
       node.appendChild(b);
@@ -2289,15 +2303,27 @@ export function initLedger(): void {
         if (e.button !== 0) return;
         var index = nearestThumb(e.clientX);
         var thumb = thumbs[index];
+        var startX = e.clientX;
+        var onThumb = !!(e.target.closest && e.target.closest(".slider-thumb"));
         thumb.dataset.dragging = "true";
         try {
           thumb.setPointerCapture(e.pointerId);
         } catch (err) {}
+        /* A press on the bare track is a jump: the thumb travels there with a
+           transition. Pressing the thumb itself is a drag from the first pixel. */
+        if (!onThumb) {
+          sl.dataset.jump = "true";
+          /* The attribute only exists for the length of the travel, so a later
+             keyboard change is not animated behind the user's back. */
+          setTimeout(function () { delete sl.dataset.jump; }, 260);
+        }
         setFromPointer(e.clientX, index);
         function move(ev) {
+          if (Math.abs(ev.clientX - startX) > 2) delete sl.dataset.jump;
           setFromPointer(ev.clientX, index);
         }
         function up() {
+          delete sl.dataset.jump;
           thumb.dataset.dragging = "false";
           thumb.removeEventListener("pointermove", move);
           thumb.removeEventListener("pointerup", up);

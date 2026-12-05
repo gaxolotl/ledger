@@ -721,6 +721,12 @@ html[data-theme="dark"] .brand-mark { background: linear-gradient(150deg, #f2f2e
 .chip-add span { line-height: 1; }
 .chip-add:hover { background: var(--hover); color: var(--foreground); }
 .chip-add:focus-visible { outline: 2px solid color-mix(in srgb, var(--primary) 42%, transparent); outline-offset: 1px; }
+/* A chip is the whole row in miniature: it arrives and leaves on its own motion so the
+   chips beside it never jump a full step in a single frame. */
+@keyframes chip-in { from { opacity: 0; scale: 0.9; } }
+@keyframes chip-out { to { opacity: 0; scale: 0.86; } }
+.chip[data-enter="true"] { animation: chip-in 190ms var(--ease-out) backwards; }
+.chip.is-leaving { animation: chip-out 150ms var(--ease) forwards; pointer-events: none; }
 
 /* ---------- 9. Slider ---------- */
 .slider { position: relative; padding: 10px 0; touch-action: none; }
@@ -742,6 +748,10 @@ html[data-theme="dark"] .brand-mark { background: linear-gradient(150deg, #f2f2e
 .slider-thumb:hover { box-shadow: var(--shadow-md); }
 .slider-thumb[data-dragging="true"] { cursor: grabbing; scale: 1.12; box-shadow: 0 0 0 5px color-mix(in srgb, var(--primary) 16%, transparent); }
 .slider-thumb:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 24%, transparent); }
+/* Clicking the track is a jump, not a drag: the thumb travels to the point instead of
+   teleporting. A real drag clears data-jump on the first move and tracks the pointer. */
+.slider[data-jump="true"] .slider-thumb { transition: left 240ms var(--ease-out), box-shadow var(--dur-2) var(--ease), scale var(--dur-2) var(--ease-out); }
+.slider[data-jump="true"] .slider-fill { transition: left 240ms var(--ease-out), width 240ms var(--ease-out); }
 .slider-num {
   display: inline-flex; align-items: center; gap: 2px;
   height: 22px; padding: 0 6px; border-radius: var(--radius-sm);
@@ -1322,7 +1332,7 @@ html[data-theme="dark"] .avatar[data-tone="5"] { background: #331e21; color: #ef
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 1ms !important; }
   /* An exit still has to be legible: keep it short instead of erasing it. */
-  .sheet, .dialog, .ui-alert-dialog, .ui-drawer, .ui-overlay, .scrim, .alert, .toast,
+  .sheet, .dialog, .ui-alert-dialog, .ui-drawer, .ui-overlay, .scrim, .alert, .toast, .otp-slot, .chip,
   .menu-panel, .mb-panel, .hover-panel, .nav-menu-panel { animation-duration: 140ms !important; }
   html { scroll-behavior: auto; }
 }
@@ -1974,15 +1984,33 @@ button.item:hover { background: var(--hover); }
 .input-addon { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px; font-size: 11.5px; color: var(--tertiary-foreground); white-space: nowrap; }
 .input-addon .icon { width: 13px; height: 13px; }
 
-.otp { display: flex; gap: 6px; }
-.otp input {
-  width: 38px; height: 42px; text-align: center; font-family: var(--font-mono); font-size: 15px;
-  background: var(--surface); color: var(--foreground);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow-xs);
-  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease);
+.otp { display: flex; gap: 8px; }
+/* The cell is the box; the input fills it and keeps its text invisible, so the digit
+   can be a separate node that animates on its own. */
+.otp-slot {
+  position: relative; display: grid; place-items: center;
+  width: 36px; height: 40px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease), scale var(--dur-2) var(--ease-out);
 }
-.otp input:focus { outline: none; border-color: color-mix(in srgb, var(--primary) 60%, var(--border-strong)); box-shadow: 0 0 0 3px var(--ring); }
-.otp input:not(:placeholder-shown) { border-color: var(--border-strong); }
+.otp-slot[data-active="true"] { border-color: color-mix(in srgb, var(--primary) 60%, var(--border-strong)); box-shadow: 0 0 0 3px var(--ring); }
+.otp-input {
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 0;
+  background: transparent; border: 0; color: transparent; caret-color: transparent;
+  text-align: center; font-family: var(--font-mono); font-size: 16px;
+}
+.otp-input:focus { outline: none; }
+.otp-digit { pointer-events: none; font-family: var(--font-mono); font-size: 16px; line-height: 1; color: var(--foreground); animation: otp-digit-in 150ms var(--ease-out) both; }
+/* The browser's caret is painted behind the digit and never moves; this one is ours. */
+.otp-caret { position: absolute; width: 1.5px; height: 17px; border-radius: 1px; background: var(--foreground); animation: otp-caret-blink 1.06s steps(1, end) infinite; }
+.otp[data-state="error"] .otp-slot { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 16%, transparent); animation: otp-shake 340ms var(--ease); }
+.otp[data-state="success"] .otp-slot { border-color: color-mix(in srgb, var(--success) 60%, var(--border-strong)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 14%, transparent); }
+.otp[data-complete="true"] .otp-slot { animation: otp-settle 280ms var(--ease-out); }
+@keyframes otp-digit-in { from { opacity: 0; scale: 0.68; } to { opacity: 1; scale: 1; } }
+@keyframes otp-caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes otp-shake { 0%, 100% { translate: 0 0; } 20% { translate: -4px 0; } 45% { translate: 4px 0; } 70% { translate: -2px 0; } 85% { translate: 2px 0; } }
+@keyframes otp-settle { 0% { scale: 1; } 45% { scale: 1.05; } 100% { scale: 1; } }
 
 .collapse { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
 .collapse + .collapse { margin-top: 6px; }
@@ -2396,7 +2424,6 @@ html[data-theme="dark"] .hover-panel, html[data-theme="dark"] .nav-menu-panel {
 .toggle-group .toggle { height: 28px; }
 .toggle-group--icon .toggle { width: 28px; }
 .otp { gap: 8px; }
-.otp input { width: 36px; height: 40px; font-size: 16px; }
 
 /* A menu that hangs off a trigger is mounted on <body> and fixed to the viewport, so no
    tile, code block or sticky bar can slice it or paint over it. */

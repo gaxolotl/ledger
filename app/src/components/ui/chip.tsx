@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Icon } from "./icon";
 
@@ -10,10 +10,22 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   children: ReactNode;
 }
 
+/* Chips present at first paint are already on screen; anything mounted later got added,
+   and gets the entry animation. */
+const BOOT_AT = typeof performance === "undefined" ? 0 : performance.now();
+
 /** A filter chip. Pressed chips fill with the foreground, the rest stay quiet. */
 export function Chip({ pressed = false, icon, removable, onRemove, className, children, ...rest }: ChipProps) {
+  const [leaving, setLeaving] = useState(false);
+  const [entering] = useState(() => typeof performance !== "undefined" && performance.now() - BOOT_AT > 400);
+  const remove = () => {
+    if (leaving || !onRemove) return;
+    setLeaving(true);
+    window.setTimeout(onRemove, 150);
+  };
   return (
-    <button type="button" className={cn("chip", className)} aria-pressed={pressed} {...rest}>
+    <button type="button" className={cn("chip", leaving && "is-leaving", className)} aria-pressed={pressed}
+      data-enter={entering && !leaving ? "true" : undefined} {...rest}>
       {icon ? <Icon name={icon} /> : null}
       <span>{children}</span>
       {removable ? (
@@ -22,8 +34,8 @@ export function Chip({ pressed = false, icon, removable, onRemove, className, ch
           role="button"
           tabIndex={0}
           aria-label={"Remove " + String(children)}
-          onClick={(e) => { e.stopPropagation(); onRemove && onRemove(); }}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.stopPropagation(); onRemove && onRemove(); } }}
+          onClick={(e) => { e.stopPropagation(); remove(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); remove(); } }}
         >
           <Icon name="x" />
         </span>
