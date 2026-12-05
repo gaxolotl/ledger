@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ledger UI 2.0 — React + TypeScript</title>
+  <meta name="description" content="Ledger UI: a compact design system for React — 46 primitives, all 2,181 Lucide icons, and controls drawn here rather than borrowed from the browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    /* Theme boot: runs before paint so there is never a flash. */
+    (function () {
+      try {
+        var stored = localStorage.getItem("ledger-theme");
+        var dark = stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" />
+      <circle cx="11" cy="11" r="8" /></symbol><symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" /></symbol><symbol id="i-shift" viewBox="0 0 24 24"><path d="M12 4.4 19.7 11.9h-4.2v6.1H8.5v-6.1H4.3Z" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" />
+      <path d="M12 5v14" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" />
+      <path d="m6 6 12 12" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5" />
+      <path d="m7 9 5-5 5 5" /></symbol><symbol id="i-chevrons-down-up" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5" />
+      <path d="m7 4 5 5 5-5" /></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" />
+      <path d="M12 19V5" /></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" />
+      <path d="m19 12-7 7-7-7" /></symbol><symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" />
+      <path d="M17 20V4" />
+      <path d="m3 8 4-4 4 4" />
+      <path d="M7 4v16" /></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" />
+      <path d="m12 5 7 7-7 7" /></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" />
+      <path d="M19 12H5" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
+      <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="5" r="1" />
+      <circle cx="12" cy="19" r="1" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><use href="#trash" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+      <path d="m15 5 4 4" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" />
+      <path d="m17 8-5-5-5 5" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol><symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" />
+      <path d="M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2" />
+      <path d="M12 20v2" />
+      <path d="m4.93 4.93 1.41 1.41" />
+      <path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2 12h2" />
+      <path d="M20 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" />
+      <path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" />
+      <line x1="8" x2="16" y1="21" y2="21" />
+      <line x1="12" x2="12" y1="17" y2="21" /></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+      <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+      <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+      <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" />
+      <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <circle cx="9" cy="7" r="4" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <line x1="19" x2="19" y1="8" y2="14" />
+      <line x1="22" x2="16" y1="11" y2="11" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" /></symbol><symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" />
+      <path d="M21 12H9" />
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+      <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" />
+      <path d="M12 19H3" />
+      <path d="M14 3v4" />
+      <path d="M16 17v4" />
+      <path d="M21 12h-9" />
+      <path d="M21 19h-5" />
+      <path d="M21 5h-7" />
+      <path d="M8 10v4" />
+      <path d="M8 12H3" /></symbol><symbol id="i-filter" viewBox="0 0 24 24"><use href="#funnel" /></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+      <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+      <path d="M10 9H8" />
+      <path d="M16 13H8" />
+      <path d="M16 17H8" /></symbol><symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9" />
+      <line x1="4" x2="20" y1="15" y2="15" />
+      <line x1="10" x2="8" y1="3" y2="21" />
+      <line x1="16" x2="14" y1="3" y2="21" /></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+      <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+      <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol><symbol id="i-grid" viewBox="0 0 24 24"><use href="#grid-3x3" /></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01" />
+      <path d="M3 12h.01" />
+      <path d="M3 19h.01" />
+      <path d="M8 5h13" />
+      <path d="M8 12h13" />
+      <path d="M8 19h13" /></symbol><symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18" />
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M3 15h18" /></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3" />
+      <path d="M16 2v3" />
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" />
+      <path d="M16 2v3" />
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M8 13h.01" />
+      <path d="M12 13h.01" />
+      <path d="M16 13h.01" />
+      <path d="M8 17h.01" />
+      <path d="M12 17h.01" />
+      <path d="M16 17h.01" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+      <path d="M12 6v6l4 2" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+      <path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-circle-alert" viewBox="0 0 24 24"><use href="#circle-exclamation-point" /></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><use href="#triangle-exclamation-point" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" /></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><use href="#circle-question-mark" /></symbol><symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 2v4" />
+      <path d="m16.2 7.8 2.9-2.9" />
+      <path d="M18 12h4" />
+      <path d="m16.2 16.2 2.9 2.9" />
+      <path d="M12 18v4" />
+      <path d="m4.9 19.1 2.9-2.9" />
+      <path d="M2 12h4" />
+      <path d="m4.9 4.9 2.9 2.9" /></symbol><symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+      <path d="m15 9-6 6" />
+      <path d="m9 9 6 6" /></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" /></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" />
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+      <path d="m2 2 20 20" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01" />
+      <path d="M12 12h.01" />
+      <path d="M14 8h.01" />
+      <path d="M16 12h.01" />
+      <path d="M18 8h.01" />
+      <path d="M6 8h.01" />
+      <path d="M7 16h10" />
+      <path d="M8 12h.01" />
+      <rect width="20" height="16" x="2" y="4" rx="2" /></symbol><symbol id="i-mouse-pointer" viewBox="0 0 24 24"><path d="M12.79 14.52a3 3 0 0 1 1.73-1.73l4.98-1.92a1 1 0 0 0-.13-1.8l-15-6a1 1 0 0 0-1.3 1.3l6 15a1 1 0 0 0 1.86-.01z" />
+      <path d="M13.47 13.47 21 21" /></symbol><symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" /></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" />
+      <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+      <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+      <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol><symbol id="i-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1" />
+      <circle cx="9" cy="5" r="1" />
+      <circle cx="9" cy="19" r="1" />
+      <circle cx="15" cy="12" r="1" />
+      <circle cx="15" cy="5" r="1" />
+      <circle cx="15" cy="19" r="1" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" /></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1" />
+      <rect x="5" y="3" width="5" height="18" rx="1" /></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+      <path d="M20 2v4" />
+      <path d="M22 4h-4" />
+      <circle cx="4" cy="20" r="2" /></symbol><symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8" />
+      <rect width="16" height="12" x="4" y="8" rx="2" />
+      <path d="M2 14h2" />
+      <path d="M20 14h2" />
+      <path d="M15 13v2" />
+      <path d="M9 13v2" /></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8" />
+      <path d="m4 17 6-6-6-6" /></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" />
+      <path d="m8 6-6 6 6 6" /></symbol><symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
+      <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" /></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" />
+      <rect x="2" y="4" width="20" height="16" rx="2" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-at-sign" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" />
+      <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" /></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
+      <path d="M20.7 3.3 9.34 14.66" /></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol><symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" /></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+      <rect width="20" height="14" x="2" y="6" rx="2" /></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" />
+      <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="i-bold" viewBox="0 0 24 24"><use href="#letter-b" /></symbol><symbol id="i-italic" viewBox="0 0 24 24"><line x1="19" x2="10" y1="4" y2="4" />
+      <line x1="14" x2="5" y1="20" y2="20" />
+      <line x1="15" x2="9" y1="4" y2="20" /></symbol><symbol id="i-underline" viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4" />
+      <line x1="4" x2="20" y1="20" y2="20" /></symbol><symbol id="i-align-left" viewBox="0 0 24 24"><use href="#text-align-start" /></symbol><symbol id="i-type" viewBox="0 0 24 24"><path d="M12 4v16" />
+      <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+      <path d="M9 20h6" /></symbol><symbol id="i-circle-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="12" r="10" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" />
+      <path d="m16 6-4-4-4 4" />
+      <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" />
+      <path d="M18 17V9" />
+      <path d="M13 17V5" />
+      <path d="M8 17v-3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" />
+      <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-credit-card" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="5" rx="2" />
+      <line x1="2" x2="22" y1="10" y2="10" />
+      <path d="M6 14h2" /></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" />
+      <path d="M3 5v14a9 3 0 0 0 18 0V5" />
+      <path d="M3 12a9 3 0 0 0 18 0" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" />
+      <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" />
+      <path d="m9 15 6-6" /></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+      <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></symbol><symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20" />
+      <path d="m15 19-3 3-3-3" />
+      <path d="m19 9 3 3-3 3" />
+      <path d="M2 12h20" />
+      <path d="m5 9-3 3 3 3" />
+      <path d="m9 5 3-3 3 3" /></symbol><symbol id="i-chevrons-right" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5" />
+      <path d="m13 17 5-5-5-5" /></symbol><symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" /></symbol><symbol id="i-panel-left-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m16 15-3-3 3-3" /></symbol><symbol id="i-panel-left-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m14 9 3 3-3 3" /></symbol><symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="3" rx="1" />
+      <rect width="7" height="7" x="14" y="14" rx="1" />
+      <rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" />
+      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2" /></symbol><symbol id="i-corner-down-left" viewBox="0 0 24 24"><path d="M20 4v7a4 4 0 0 1-4 4H4" />
+      <path d="m9 10-5 5 5 5" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+<symbol id="trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M3 6h18" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </symbol><symbol id="funnel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z" />
+    </symbol><symbol id="grid-3x3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M3 9h18" />
+      <path d="M3 15h18" />
+      <path d="M9 3v18" />
+      <path d="M15 3v18" />
+    </symbol><symbol id="circle-exclamation-point" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" x2="12" y1="8" y2="12" />
+      <line x1="12" x2="12.01" y1="16" y2="16" />
+    </symbol><symbol id="triangle-exclamation-point" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </symbol><symbol id="circle-question-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" />
+      <path d="M12 17h.01" />
+    </symbol><symbol id="letter-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />
+    </symbol><symbol id="text-align-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 5H3" />
+      <path d="M15 12H3" />
+      <path d="M17 19H3" />
+    </symbol></defs>
+</svg>
+<div id="root"></div>
+
+<div id="layer-root"></div>
+<div class="toast-region" id="toast-region" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+<!-- ============ Overlay content ============ -->
+<template id="tpl-invite-dialog">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="invite-title" aria-describedby="invite-desc" data-anim-target>
+    <div class="dialog-head">
+      <div class="dialog-title" id="invite-title">Invite to Ledger Studio</div>
+      <p class="dialog-desc" id="invite-desc">They will get an email with a join link that expires in 7 days.</p>
+    </div>
+    <div class="dialog-body stack">
+      <div class="field">
+        <label class="label" for="invite-email">Email</label>
+        <div class="input"><i class="ico" data-i="mail"></i><input id="invite-email" placeholder="teammate@company.com" /></div>
+      </div>
+      <div class="field">
+        <span class="label">Role</span>
+        <button class="select-trigger" data-select="invite-role" aria-haspopup="listbox" aria-expanded="false">
+          <span class="select-value">Can edit</span>
+          <i class="ico" data-i="chevron-down"></i>
+        </button>
+        <span class="field-hint">Admins can invite and remove people.</span>
+      </div>
+      <label class="check">
+        <input type="checkbox" checked />
+        <span class="check-box"><i class="ico" data-i="check"></i></span>
+        <span class="check-text">Notify in #general<small>Sends a daily summary instead of live pings.</small></span>
+      </label>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" data-variant="ghost" data-close>Cancel</button>
+      <button class="btn" data-variant="primary" data-invite-submit>Send invite</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-delete-dialog">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc">
+    <div class="dialog-head">
+      <div class="dialog-title" id="delete-title">Delete Ledger Studio?</div>
+      <p class="dialog-desc" id="delete-desc">This removes 34 documents, 6 members and every API key. It cannot be undone.</p>
+    </div>
+    <div class="dialog-body">
+      <div class="field">
+        <label class="label" for="confirm-name">Type <code>ledger-studio</code> to confirm</label>
+        <div class="input"><input id="confirm-name" placeholder="ledger-studio" /></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" data-variant="ghost" data-close>Cancel</button>
+      <button class="btn" data-variant="danger" data-delete-submit>Delete workspace</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-filters-sheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div class="dialog-title" id="sheet-title" style="font-size:13.5px">Filters</div>
+      <button class="btn btn--icon btn--sm" data-variant="ghost" data-close aria-label="Close" style="margin-left:auto"><i class="ico" data-i="x"></i></button>
+    </div>
+    <div class="sheet-body stack">
+      <div class="field">
+        <span class="label">Status</span>
+        <div class="row">
+          <button class="chip" aria-pressed="true">Active</button>
+          <button class="chip" aria-pressed="false">Invited</button>
+          <button class="chip" aria-pressed="false">Suspended</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Last active</span>
+        <div class="slider" data-slider="sheet-days" data-min="0" data-max="60" data-step="1" data-value="14" role="slider" tabindex="0" aria-label="Days since last active">
+          <div class="slider-track"><div class="slider-fill"></div><div class="slider-thumb"></div></div>
+        </div>
+        <span class="field-hint" data-slider-out="sheet-days" data-template="{n} days ago">14 days ago</span>
+      </div>
+      <label class="check">
+        <input type="checkbox" checked />
+        <span class="check-box"><i class="ico" data-i="check"></i></span>
+        <span class="check-text">Only people with pending invites</span>
+      </label>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" data-variant="ghost" data-close>Reset</button>
+      <button class="btn" data-variant="primary" data-close>Apply</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-popover-props">
+  <div class="menu-panel" style="width:236px;padding:12px" role="dialog" aria-label="Display properties">
+    <div style="font-size:12.5px;font-weight:600;margin-bottom:8px">Display</div>
+    <div class="switch-row" style="padding:6px 0">
+      <span class="switch-row-text" style="font-size:12px">Compact rows</span>
+      <button class="switch" role="switch" aria-checked="false" aria-label="Compact rows"></button>
+    </div>
+    <div class="switch-row" style="padding:6px 0;border-top:0">
+      <span class="switch-row-text" style="font-size:12px">Show avatars</span>
+      <button class="switch" role="switch" aria-checked="true" aria-label="Show avatars"></button>
+    </div>
+    <div class="menu-sep"></div>
+    <div class="row" style="gap:6px">
+      <button class="chip" aria-pressed="true" style="height:22px;font-size:11px">Grid</button>
+      <button class="chip" aria-pressed="false" style="height:22px;font-size:11px">List</button>
+    </div>
+  </div>
+</template>
+
+<script type="text/plain" id="skill-md">
+---
+name: ledger-ui
+description: Work on Ledger UI 2.0 — a shadcn-structured React + TypeScript design system with real Lucide icons, forty-odd primitive components and fully custom controls, plus the DOM engine that drives behaviour. Use when adding components or pages, fixing layout, popover, clipping or blur bugs, retheming, wiring interactions, writing site copy, or reviewing a change for AI-slop regressions.
+---
+
+# Ledger UI
+
+Vite 5 + React 18.3 + TypeScript 5.6, with `lucide-react` as the one runtime dependency. The markup is JSX, the styling is one stylesheet, and the behaviour is a DOM engine that starts once inside `useEffect`. Read this before editing: every rule below exists because it broke before.
+
+## The six principles
+
+The system makes six claims about itself. They are rendered on the home page under `#principles`, and everything further down this file is a consequence of one of them. A change that breaks one is wrong even if it renders.
+
+- **Tokens.** Colour, radius, shadow, type and space are variables; components read them by name, so a reskin edits one block and no component. Forbids a hex outside `:root` and `[data-theme="dark"]`, or a colour that exists in one component only.
+- **Attributes.** State lives in `data-state`, `data-variant`, `aria-checked`, `aria-selected`, `aria-pressed`. Forbids `.is-open` classes, inline styles that encode state, and React state that duplicates the DOM.
+- **Portals.** Menus, dialogs, sheets and date pickers mount into `#layer-root` and take positions from measured rects. Forbids `position: absolute` dropdowns and panels clamped to a viewport edge.
+- **Hand-drawn controls.** Checkbox, radio, switch, slider, calendar, select and scrollbar are all drawn here. Forbids a native `select`, `input[type=range]`, `input[type=date]`, `progress`, or OS scrollbar reaching the page.
+- **Press without drift.** A press shrinks the painted frame 1.5% and lays a 9% wash over it; the glyph and the label keep their size and centre. Forbids any transform, `top` or `margin` correction on an icon or a label, and any width change on `:active`.
+- **Agent notes.** This file ships with the build and is rendered as a document in the gallery's Agents section. Forbids landing a change and leaving this document describing the old behaviour.
+
+## File map
+
+| Path | What lives there |
+| --- | --- |
+| `app/src/styles/ledger.css` | Tokens, reset, components, responsive rules, late layout and blur fixes — one stylesheet, never reformatted |
+| `app/index.html` | The sprite (`<svg class="sprite">`, ids `#i-<name>`), the theme boot script, `#layer-root`, `.toast-region`, the `<template id="tpl-*">` bodies and the `#skill-md` data island this file is copied into |
+| `app/src/App.tsx` | The shell: sidebar, topbar, scrolling content column, footer; mounts the engine once, owns the hash route, caches the gallery |
+| `app/src/lib/router.tsx` | `useRoute()`, `navigate()`, and the `ledger:navigate` / `ledger:go` events the engine fires |
+| `app/src/lib/site.ts` | The site map: `LIBRARY`, `GALLERY` (fifteen sections with counts), `DOCS` (six pages), `PAGE_TOC`, `ICON_TOTAL` |
+| `app/src/components/*.tsx` | Shell chrome: `Sidebar` (with the page's contents list), `Topbar`, `PageHead`, `Footer`, `CodeBlock` |
+| `app/src/components/ui/*` | Forty-odd shadcn-style primitives plus a barrel: Button, Badge, Avatar, Kbd, Field, Switch, Chip, Card, Icon, Alert, Accordion, Tabs-like disclosure, Menubar, ContextMenu, NavigationMenu, Pagination, Drawer, AlertDialog, Carousel, BarChart, Resizable, ScrollArea and friends |
+| `app/src/pages/*` | `Home`, `ComponentsGallery`, `IconsPage` (all 2,181 glyphs), `NotFound` |
+| `app/src/pages/docs/*` | The six documentation pages sharing `DocLayout`, `DocSection` and `Note` |
+| `app/src/sections/*.tsx` | One file per gallery section (Buttons … Agents), pure markup composed from primitives |
+| `app/src/lib/ledger.ts` | The whole DOM engine — icons, theme, layers, menus, selects, sliders, calendar, table, toasts — inside `initLedger()` |
+| `app/src/lib/icons.ts`, `highlight.ts`, `cn.ts` | Sprite names, the code highlighter, the class merge |
+| `#skill-preview` | This file rendered by a ~90 line markdown reader: headings, lists, tables, fences, bold, links, inline code |
+
+### How the app is wired
+
+- **React owns the markup, the engine owns the behaviour.** `App.tsx` renders the tree and `useEffect(() => { initLedger(); }, [])` starts the engine after the DOM exists. `initLedger()` carries a `started` guard, so React StrictMode's double effect is harmless.
+- **Do not build a second interaction layer in React.** Menus, selects, dialogs, the calendar, the table and the hold-to-confirm button are driven by the engine with delegated listeners and `data-*` attributes. Adding a React listener for the same trigger produces two panels.
+- **Everything the engine clones or queries by id stays in `index.html`.** The sprite, `#layer-root`, `.toast-region`, the `<template>` elements and the `#skill-md` island must not move into JSX — React would render template children into `.content`.
+- **`ledger.ts` is deliberately untyped.** It is a 120k-character engine behind `// @ts-nocheck`; annotating it would mean rewriting working logic. New React code is fully typechecked — `npx tsc --noEmit` must stay clean.
+- **The CSS is one file.** No CSS modules, no Tailwind, no styled-components. A selector in `ledger.css` must keep working on the markup React renders, so class names and `data-*` attributes are part of the public contract.
+- **Routing is a hash reader, not a library.** `useRoute()` parses `#/path#anchor`, `App.tsx` re-runs `remountLedger()` on every path change, and the gallery is hidden rather than unmounted so its wiring survives a round trip.
+
+## Markup contract
+
+- **Icons have two spellings and one source.** React components write `<Icon name="search" />`; hand-written markup writes `<i class="ico" data-i="search"></i>` and is hydrated into an inline `<svg class="icon">`. Both resolve to real `lucide-react` glyphs. Never paste raw SVG, never draw a glyph with a character.
+- Buttons: `<button class="btn" data-variant="primary|secondary|outline|ghost|danger|danger-soft|link">`, sizes `btn--sm`, `btn--lg`, `btn--icon`. A destructive action that needs a guard is `btn--hold` (`data-hold="900"`): hold to commit, release, Escape or blur cancels, and the fill is both the progress and the cancel affordance.
+- Floating layers: `data-menu`, `data-popover`, `data-select`, `data-combobox`, `data-datepicker`, `data-dialog-open`. Never `position: absolute` a dropdown.
+- State is `data-state` / `aria-selected` / `aria-checked` / `aria-pressed`, never an ad-hoc `.is-open` class.
+- Spacing comes from `--space-*`; gutters come from grid `gap`, never from child margins.
+
+## Non-negotiables
+
+1. **No native controls in the UI layer.** No `<select>`, `<input type=range>`, `<input type=date>`, `<progress>`, default scrollbars. Text inputs keep a borderless native box inside a styled wrapper; everything else is rebuilt.
+2. **Real icons, centred by the box.** Lucide only, 1.75 stroke. A keycap is a symbol, never a character: `⌘`, `⇧`, `↵` and `← → ↑ ↓` are sprite icons (`#i-command`, `#i-shift`, `#i-corner-down-left`, `#i-arrow-*`); only letterforms stay text. Every `.icon` sits in a slot that centres it, so the glyph box and the control box share one centre. A `translate`, `top` or `margin` correction on an icon — or on initials — is a bug: fix the slot, not the glyph. Keycap letters obey the same rule one level down, with `text-box: trim-both cap alphabetic` so a letter centres on its cap band.
+3. **Two palettes, one structure.** Every colour is a token. A hard-coded hex outside `:root` and `[data-theme="dark"]` is a bug.
+4. **Motion receipts, not fireworks.** 90–140ms hover, 140–190ms layers, 260ms dialogs and toasts. Max 10px travel, max scale 0.985. Respect `prefers-reduced-motion`.
+5. **Restraint.** No gradients on surfaces, no purple-on-white hero, no three-colour shadows, no emoji bullets, no uppercase-everywhere labels. Glass is allowed only through the recipe below, never as a stack of effects.
+6. **Nothing moves that the user did not move.** Icons keep their box, dialogs keep the page still, rows keep their width. Any pixel that shifts on click is a regression — `.btn--icon:active` explicitly opts out of the press scale.
+7. **Containment beats squeezing.** A keycap, an affix, a badge or an icon never shrinks to fit and never pokes through a border. Hide the decorative part — the keycap, the word "Search" — before anything overflows.
+8. **Every value has a keyboard.** If a control displays a number, a date or a range, that text is an input. Clicking it and typing must work, with the same clamp and snap the pointer gets.
+9. **A panel is never wider than what opens it.** A menu, a select listbox or the account chip's menu is exactly the width of its trigger and opens on the side its trigger sits. `matchWidth` in `openAnchored()` is the mechanism; a fixed pixel width is the bug. The user has said this twice.
+10. **Additions only.** Do not delete a section, tile, stat, badge, link or row because a redesign suggests it. If the request did not name it, it stays. Rewrite copy in place instead of removing the thing that carries it.
+11. **Claims match the build.** "No dependencies" is false: `lucide-react` is one. Numbers in copy come from code — `ICON_TOTAL`, `GALLERY`, `DOCS` — not from memory.
+
+## Frosted surfaces
+
+Dialogs, sheets, drawers, the command palette, toasts and menus are translucent and blurred on purpose. The fill is thin enough that the page reads through it as colour, never as legible text. These are the only sanctioned values:
+
+| Surface | Fill | Blur |
+| --- | --- | --- |
+| `.dialog`, `.sheet`, `.command`, `.ui-drawer` | 10% shade gradient over `color-mix(var(--surface) 56%, transparent)` | `blur(28px) saturate(170%)` |
+| `.menu-panel` and the other layer panels | 10% shade over 55% | `blur(20px) saturate(180%)` |
+| `.toast` | 10% shade over 56% | `blur(28px) saturate(180%)` |
+| `.scrim`, `.ui-overlay` | `color-mix(#0b0b0a 28%, transparent)`, no filter | none |
+| Dark theme | 6% white over 62% for dialogs, 60% for toasts | same |
+
+Four ways this breaks, all of them shipped at least once:
+
+- **An opacity animation on the surface kills its own blur.** A completed or filled animation keeps the element in its own paint group, and a `backdrop-filter` inside that group samples nothing: the panel renders translucent but perfectly sharp. Every entry keyframe — `dialog-in`, `sheet-in`, `toast-in`, `pop-in`, `sheet-up`, `sheet-in-right` — is transform only, and every fill is `backwards`, never `both`.
+- **An opacity animation on the ancestor kills the child's blur.** The scrim used to fade `opacity`; a dialog inside it rasterised its backdrop before the filter existed and never re-sampled, so the page stayed legible through the panel. The scrim now fades its tint (`scrim-in` animates `background-color`), and the bottom-sheet overlay does the same.
+- **A white highlight layer re-opaques the panel.** `linear-gradient(#ffffff 8%, transparent)` on top of the fill is what made glass look like plastic. There is no white layer on dialogs, menus or toasts; depth comes from the shade and the shadow.
+- **A filter on the scrim is not a blur.** Darkening the page does not blur what shows through the dialog, and a filtered ancestor strips the dialog's own sample. The scrim is tint and nothing else.
+
+Verify with a screenshot on a **fresh load**, before touching any style: any later mutation on the panel re-rasters it and hides the bug. Read `getComputedStyle(el).backdropFilter` only as a second opinion — it returns the right string even when the paint is wrong.
+
+## Interaction contract
+
+- **One surface per trigger.** Opening the same trigger twice toggles; a different trigger closes the previous layer first. No stacked popups.
+- **A click dismisses, a press does not.** Outside dismissal is a `click` in the capture phase on `document`, never `pointerdown`, so a press that becomes a drag cannot take the panel out from under the pointer. A press on the trigger is exempt — the trigger keeps its own toggle. A sheet answers its scrim exactly like a dialog, and Escape still closes whatever is on top.
+- **A menu is never narrower than its trigger.** `openMenu` copies the trigger's rendered width into `min-width` — it only ever grows — so the panel lines up with the chip or button it hangs from. The account menu is 227px because the chip is 227px, and it opens upward because the chip sits at the bottom of the sidebar.
+- **A dialog takes its children down.** `closeLayer()` closes every layer above a modal, so no orphan select survives the dialog.
+- **Anchored layers follow the scroll.** `followAnchors()` re-places every open layer on scroll and resize, and dismisses the layer once its trigger leaves the viewport. Never clamp a panel to the viewport edge — it stops tracking.
+- **An exit is removed when it ends, never before.** Every close timer equals its animation: `dialog-out` 190ms and removal at 190ms, sheet 280ms and removal at 276ms, drawer 260ms and unmount at 280ms, toast 140ms and removal at 170ms. A panel that freezes a few pixels into its close means the timeout is shorter than the animation — that is the whole bug class.
+- **Toasts are identified.** `toast({ id })` morphs the live toast with that id (height plus cross-fade) instead of appending a twin. An action toast stays until used or dismissed, and taking the action morphs that same card. Plain toasts expire in 4.2s. Max three on screen. The keyboard spelling of undo is Ctrl/⌘+Z, wired to the standing toast action.
+- **Focus has one voice.** Bordered controls (`.input`, `.select-trigger`, `.search-trigger`) answer focus with a border tint plus a 3px 11% halo. Borderless controls answer with a single detached 2px ring at 42%. Never both. Validation outranks the accent: an invalid field keeps its `--danger` border and a hazard-coloured halo through hover and focus — a red field with a blue ring is a bug.
+- **A press never moves what is inside.** `:active` on a button that holds an icon keeps `transform: none` and presses with a tint laid over its own surface — `.btn::after` fades in a `color-mix(in srgb, var(--foreground) 9%, transparent)` wash — instead of shrinking the box. Only a text-only `.btn` keeps the 0.985 shrink, and `.btn--hold` presses through its own fill.
+- **Tooltips are momentary.** One tooltip exists at a time: 460ms delay, `pointerout`, a press, a scroll, Escape/Tab, focus loss or any other surface closes it. `focusin` opens it only when the target matches `:focus-visible`. Any `.btn--icon` that carries an `aria-label` but no hint is given the label as its hint when it mounts. The pending timer belongs to the host under the pointer, so sliding from one button to the next can never cancel the second hint.
+- **Numbers are typed, not only stepped.** Steppers hold a real input (digits only, clamped, `↑`/`↓` step). Sliders carry one input per thumb; a typed value clamps to the range, snaps to the step and repaints the track.
+- **Only the digit that changed moves, and it never stops mid-run.** `rollNumber(host, dir, prev)` draws the value as one vertical reel per digit over the real input, and a reel still in flight is caught where it is and retargeted. Travel is 1–5 slots, 95–260ms, motion blur ≤1.15px that clears as the reel lands. Typing never animates.
+- **The sidebar highlight is one pill.** `.side-active` rides the active row with `translateY` and `height` from its rect, so it glides 260ms instead of blinking. The active section is chosen by geometry — the last section whose top has passed the 96px band — not by callback order. A click places the pill at its destination immediately and the pill is locked until the smooth scroll stops.
+- **The page's contents list lives in the sidebar only.** `PAGE_TOC` in `site.ts` is the single source; the sidebar renders it as `data-spy` links and the engine marks the active one. A second table of contents inside the document is a duplicate, not a feature.
+- **Dates are typed as often as clicked.** `parseDateString()` reads `2026-03-12`, `12/03/2026`, `12 Mar 2026`, `today`, `tomorrow`, a weekday or a bare day. Typing a valid date flips the month, marks the day, and Enter commits it. A range's band previews while its second point is unpicked, and either endpoint is a drag handle.
+- **Rows arrive, they do not fade.** Sorting is a FLIP glide (260ms transform). No per-row animation, no stagger, no replay.
+- **The document owns its scrollbars.** Page, panels, code blocks and the table share one thin thumb over a transparent track. A native bar anywhere is a native control.
+- **Row actions are hover-revealed.** `.cell-actions .btn` sits at 0 opacity, returns on row hover, `:focus-within`, and while its menu is open; `@media (hover: none)` pins it visible.
+
+## Regression registry
+
+Every row shipped broken in an earlier version of this file. Each one has a check.
+
+| # | Failure | Cause | Fix / check |
+| --- | --- | --- | --- |
+| 1 | Row menu clipped by the table | `absolute` inside `overflow:auto` | Portal to `#layer-root`, fixed coords from `getBoundingClientRect()` |
+| 2 | Select stretches the dialog | Listbox rendered inside the modal flex column | Listbox is a sibling of the dialog in `#layer-root` |
+| 3 | Sort arrow ambiguous | Two arrows animated independently | One glyph, active direction at 100%, inactive 18%; third click clears |
+| 4 | Empty search state escapes the panel | Empty node was a sibling of the panel | Empty state is a panel child, hidden with the list |
+| 5 | Range slider fill wrong | Fill anchored at 0% | Fill runs thumb-to-thumb; thumbs clamp by one step |
+| 6 | Icons drifted off centre | Nudges added one component at a time | One contract: the slot centres the box — `translate: 0` on every `.icon` |
+| 7 | Preview tiles touch | Margins on children | Tiles are grid items; gutter is `gap: 16px` |
+| 8 | Whole layout pushed aside | Sidebar placed in the grid | Sidebar is a flex sibling; fixed only under 1080px |
+| 9 | Slider did nothing | No pointer capture | `setPointerCapture`, pointermove on the thumb, snap to step |
+| 10 | Calendar half-built | Month view only | Month/year picker, outside days, today dot, arrows/Home/End, range band |
+| 11 | Table lost its sort state | Class-based state cleared on re-render | State lives in `tableState`; headers derive from it |
+| 12 | Focus lost after closing a layer | No opener stored | The layer keeps `opener` and restores focus on close |
+| 13 | Two popups on one trigger | Open path did not check the stack | `openAnchored` closes an existing layer with the same opener |
+| 14 | Popups outlived the dialog | `closeLayer` removed one node | A modal closes the layers stacked above it |
+| 15 | Every field showed a double outline | Global `:focus-visible` ring plus a 1px border | One rule per control class |
+| 16 | Panel pinned to the viewport edge while scrolling | `place()` clamped `top` | No vertical clamp; `followAnchors()` dismisses instead |
+| 17 | Toasts piled up on repeat actions | Every call appended a node | `toast({ id })` updates in place, height and opacity morphed |
+| 18 | Icons jumped when a dialog opened | `overflow: hidden` removed the classic scrollbar | `html { scrollbar-gutter: stable }` |
+| 19 | Avatars rendered as wide ovals | `.menu-item > span` set `flex: 1 1 auto` on every span | Avatar spans are pinned `flex: none` |
+| 20 | Switches only responded to clicks | No pointer path | Pointer capture drag inside a 7px threshold, spring snap after |
+| 21 | Tooltip stayed after the click, and stacked | `focusin` opened one on every mouse press | One `closeTooltip()` owns every dismissal path |
+| 22 | `⌘K` poked through the search pill | Shrinkable trigger and keycap | `flex: none` on the trigger, `min-width: 0` on `.kbd`, trigger folds to its icon under 1060px |
+| 23 | Affixes read smaller than the typed text | `.input-affix` was an 11.5px caption | Affix inherits the input size |
+| 24 | Seat count could not be typed | The stepper input shipped `readonly` | A real input, clamped, `↑`/`↓` step it |
+| 25 | Slider value could not be typed | The value was a `<span>` readout | A real input per thumb, clamped and snapped |
+| 26 | Native scrollbars inside a custom system | Only `.scroll` was styled | One thumb everywhere: `scrollbar-width/color` plus `::-webkit-scrollbar` |
+| 27 | Header select-all lost its dash | The box only carried the check glyph | `hydrateIcons()` appends `minus`; the indeterminate rules swap it in |
+| 28 | Sorting replayed a per-row fade | `animation: row-in` on every `tr` | Animation removed; FLIP transform, 260ms |
+| 29 | Keys typed as characters | `⌘ ↵ ⇧ ← →` were text glyphs | Every key in a keycap is a sprite symbol |
+| 30 | An error turned blue when focused | `.input:focus-within` outranked `[data-invalid="true"]` | The hazard token owns every state |
+| 31 | Numbers teleported | Readouts rewritten in place | `rollNumber()`: one reel per digit, retargeted mid-flight |
+| 32 | The sidebar highlight blinked | The active row was painted per link | One `.side-active` pill, geometry picks the row |
+| 33 | Dialog and toast were transparent but sharp | The scrim faded `opacity`, so the panel's `backdrop-filter` rasterised against an unfinished backdrop | The scrim fades its tint (`scrim-in`); entry keyframes are transform only |
+| 34 | Glass looked like plastic | White highlight gradients sat over the fill | Highlight layers deleted; shade comes from a 10% black gradient |
+| 35 | The dialog's close froze near the end | Entry animation reversed for 120ms, the node was removed after 110ms | Dedicated `dialog-out` 190ms, removal timer also 190ms |
+| 36 | Account menu opened wider than its chip | A fixed 318px width was tried to stop the email wrapping | Panel is trigger-width (227px); long lines truncate inside it, the geometry never moves |
+| 37 | The page contents appeared twice | A second table of contents inside the document body | One list, in the sidebar, from `PAGE_TOC` |
+| 38 | The docs claimed zero dependencies | Copy written before `lucide-react` landed | Stat row and prose say one dependency, and name it |
+| 39 | The icons page showed ninety glyphs | It rendered the inlined sprite list | The page imports all 2,181 `lucide-react` exports, arrives lazily on its route |
+
+## Adding a component
+
+1. Put markup in the matching `app/src/sections/*.tsx` file, under a `<section id>` inside a `.tiles` grid, in a `.tile` with a `.tile-title`. Use `className`, `htmlFor`, `defaultValue`/`defaultChecked` — the engine reads and writes the DOM, so inputs stay uncontrolled.
+2. If the markup repeats, add a primitive in `app/src/components/ui/` and export it from the barrel; the section composes the primitive instead of hand-rolling a second one.
+3. Style it in the component block of `ledger.css`, not inline. Reuse tokens; if a value repeats three times, promote it to a custom property. A new section also gets an entry in `GALLERY` and in `PAGE_TOC`.
+4. Wire behaviour in `initLedger()` with an `init*` function that is idempotent (`if (node.dataset.wired) return`). An element that must be wired on every page load is matched by a `data-*` hook, never by a React ref.
+5. Route any floating surface through `openAnchored()` or `openModal()` so dismissal, Escape, focus trap, stacking and repositioning are inherited.
+6. Give every glyph a fixed box. If a control's label or icon can change, reserve the width first.
+7. Add a row to the registry only when you fix a class of bug, not a one-off tweak — and add the principle it violated if it is not there yet.
+
+## Verify before you hand it back
+
+```bash
+cd app
+npm install          # once
+npx tsc --noEmit     # types: the React tree must be clean, the engine is @ts-nocheck
+npm run build        # tsc --noEmit && vite build
+npm run dev          # http://127.0.0.1:5173
+```
+
+```js
+// paste in the console of the open page
+const errs = [];
+window.addEventListener('error', e => errs.push(e.message));
+document.querySelectorAll('[data-i]').length;                    // 0 — every icon hydrated
+document.querySelectorAll('select,input[type=range],input[type=date],progress').length; // 0 — no native controls
+document.querySelectorAll('.cal-cell').length;                  // 42 per calendar
+[...document.querySelectorAll('use')].filter(u => !document.getElementById(u.getAttribute('href').slice(1))).length; // 0 — no dangling symbol
+errs;                                                            // [] — nothing threw during init
+```
+
+Then by hand:
+
+- Open the invite dialog on a fresh load: the page behind it is colour, not text. Same for a toast, and for the account menu over a card.
+- Close the invite dialog and watch it: it eases the whole way out, then the scrim finishes with it. No freeze, no snap.
+- Click the same trigger three times: exactly one panel, then none, then one.
+- Open the invite dialog, open its role select, then press Escape: both disappear.
+- Scroll with a select open: the panel tracks the trigger and dismisses once the trigger leaves the viewport.
+- Click the undo toast twice: one toast, morphed. Press Ctrl/⌘+Z: the standing action fires.
+- Slide the pointer from the gear to the bell without leaving the topbar: exactly one tooltip, and it reads the button you stopped on.
+- Open the range field and drag an endpoint two weeks out: the band follows the pointer, one commit on release.
+- Type `12 mar 2026` into the date field and press Enter: March is on screen, the 12th is committed.
+- Type `9` into the seats stepper, then press `→`: the value is 10 and the slider agrees.
+- Drag a switch knob left and right: it flips past the threshold and snaps without a second toggle.
+- Open the account menu: exactly as wide as the chip, opening upward, never pushed off the sidebar's edge.
+- Walk the sidebar on `/components` and `/docs/foundations`: one contents list, the active row tracking the scroll.
+
+## Known limits
+
+- Fonts load from the network on first paint; the sprite is inlined, so icons never reflow. The icons page pulls `lucide-react` in its own chunk.
+- The engine runs once per page load (`initLedger()` guard); routes rewire through `remountLedger()`, and a hot-module reload of the engine needs a page reload.
+- The gallery markup is static: nothing in the JSX is driven by React state. That is intentional — the DOM stays stable, which is what makes every rule here checkable.
+- The calendar is Monday-first and English-only; `DOW` and `MONTHS` are the extension points.
+- Table sorting is client-side over the rendered rows; wire `applySort` to a request when rows come from a server.
+- `followAnchors()` listens on `window` with capture, so a page that scrolls a nested container also keeps panels placed.
+- The markdown reader behind the Agents section is a reader, not a renderer: raw HTML in this document is escaped on purpose, so keep to headings, lists, tables, fences, bold, links and inline code.
+- Both panels in the agents section are capped at 520px so the two tiles keep the same height; this document fills its tile instead of leaving dead space.
+- `#skill-md` is a copy, not a build step: after editing this file, copy the body into `index.html` and `embedded-skill.md` or the app keeps rendering the old text.
+</script>
+
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
