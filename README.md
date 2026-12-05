@@ -98,27 +98,17 @@ Components read the tokens by name, so overriding them anywhere downstream — a
 
 ## Deploying
 
-The build is static, so any host works. On Cloudflare Pages, connect the repository and set:
-
-| Setting | Value |
-| --- | --- |
-| Framework preset | Vite |
-| Root directory | `app` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-
-Add `NODE_VERSION=20` as an environment variable. Pushes to `main` publish, other branches get preview URLs, and a custom domain attaches from the project’s **Custom domains** tab.
-
-Or deploy from the CLI:
+The build is static. `wrangler.jsonc` is checked in, so a Cloudflare Worker deploys the built site with one command:
 
 ```bash
-npm i -g wrangler
-wrangler login
-cd app && npm run build && cd ..
-wrangler pages deploy app/dist --project-name ledger
+npx wrangler deploy
 ```
 
-Routes are hash-based (`#/components`, `#/docs/theming`), so the host serves one `index.html` and no rewrite rules are needed.
+It installs and builds `app/`, then uploads `app/dist` as the Worker’s assets. Connect the repository under **Workers & Pages** and the same file drives every push — set the project’s output directory to `app/dist` so the dashboard and the config agree.
+
+On Cloudflare Pages instead: root directory `app`, build command `npm run build`, output directory `dist`, and `NODE_VERSION=20`.
+
+Routes are hash-based (`#/components`, `#/docs/theming`), so the host serves one `index.html`; `not_found_handling` is already `single-page-application`.
 
 ## Contributing
 

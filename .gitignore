@@ -9,6 +9,9 @@ dist/
 .env.local
 *.log
 
+# wrangler
+.wrangler/
+
 # editor and OS files
 .DS_Store
 Thumbs.db
