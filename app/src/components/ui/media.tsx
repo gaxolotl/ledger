@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../../lib/cn";
 import { Avatar } from "./avatar";
@@ -290,21 +290,64 @@ export function AlertDialog({ open, onClose, onConfirm, title, description, conf
   open: boolean; onClose: () => void; onConfirm?: () => void;
   title: ReactNode; description: ReactNode; confirmLabel?: string; tone?: "danger" | "warning";
 }) {
+  const [visible, setVisible] = useState(open);
+  const [closing, setClosing] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descId = useId();
+
+  /* The card stays mounted for the length of its exit, then lets go. */
   useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    if (open) {
+      setVisible(true);
+      setClosing(false);
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return;
+    }
+    if (!visible) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => {
+      setVisible(false);
+      setClosing(false);
+      if (opener.current && opener.current.isConnected) opener.current.focus();
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [open, visible]);
+
+  /* A fresh onClose each render must not yank focus back to Cancel. */
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
+
+  /* Cancel takes focus, Escape closes, and Tab stays inside the card. The card only
+     exists once `visible` is true, so that flag is part of the trigger. */
+  useEffect(() => {
+    if (!open || !visible) return;
+    cancelRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); closeRef.current(); return; }
+      if (event.key !== "Tab" || !cardRef.current) return;
+      const focusable = Array.from(cardRef.current.querySelectorAll<HTMLElement>("button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])"));
+      if (focusable.length < 2) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-  if (!open) return null;
+  }, [open, visible]);
+
+  if (!visible) return null;
   return createPortal(
-    <div className="ui-overlay ui-overlay--center" role="presentation" onClick={onClose}>
-      <div className="ui-alert-dialog" role="alertdialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+    <div className="ui-overlay ui-overlay--center" data-closing={closing ? "true" : undefined} role="presentation" onClick={onClose}>
+      <div ref={cardRef} className="ui-alert-dialog" role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descId} onClick={(event) => event.stopPropagation()}>
         <span className="ui-alert-icon" data-tone={tone}><Icon name={tone === "danger" ? "triangle-alert" : "circle-alert"} /></span>
-        <strong>{title}</strong>
-        <p>{description}</p>
+        <strong id={titleId}>{title}</strong>
+        <p id={descId}>{description}</p>
         <div className="ui-alert-actions">
-          <button type="button" className="btn" data-variant="outline" onClick={onClose}>Cancel</button>
+          <button ref={cancelRef} type="button" className="btn" data-variant="outline" onClick={onClose}>Cancel</button>
           <button type="button" className="btn" data-variant={tone === "danger" ? "danger" : "primary"} onClick={() => { onConfirm?.(); onClose(); }}>{confirmLabel}</button>
         </div>
       </div>

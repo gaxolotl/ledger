@@ -2097,7 +2097,12 @@ button.item:hover { background: var(--hover); }
 .ui-drawer-head span { display: block; font-size: 11.5px; color: var(--tertiary-foreground); line-height: 1.45; }
 .ui-drawer-body { flex: 1; overflow: auto; display: grid; gap: 12px; align-content: start; padding: 14px 16px 16px; }
 .ui-drawer-foot { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 14px 12px; border-top: 1px solid var(--border); background: transparent; }
-.ui-alert-dialog { width: min(380px, 100%); background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+/* The confirm card rises over the scrim and leaves the same way. Its opacity is safe
+   here: the card is a solid --popover, so nothing behind it is being sampled. */
+@keyframes confirm-in { from { opacity: 0; scale: 0.97; translate: 0 6px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@keyframes confirm-out { from { opacity: 1; scale: 1; translate: 0 0; } to { opacity: 0; scale: 0.98; translate: 0 4px; } }
+.ui-alert-dialog { width: min(380px, 100%); background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 18px; display: flex; flex-direction: column; gap: 6px;
+  animation: confirm-in 180ms var(--ease-out) backwards; }
 .ui-alert-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); margin-bottom: 4px; }
 .ui-alert-icon[data-tone="warning"] { background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning); }
 .ui-alert-icon .icon { width: 17px; height: 17px; }
@@ -2262,6 +2267,9 @@ html[data-theme="dark"] .hover-panel, html[data-theme="dark"] .nav-menu-panel {
    the drawer owns its own position, so the pointer must win. */
 .ui-drawer[data-dragging="true"] { animation: none !important; }
 .ui-overlay[data-closing="true"] { animation: scrim-out 260ms linear both; pointer-events: none; }
+/* The confirm settles faster than a drawer, so its scrim matches the card. */
+.ui-overlay--center[data-closing="true"] { animation: scrim-out 170ms linear both; }
+.ui-overlay--center[data-closing="true"] .ui-alert-dialog { animation: confirm-out 170ms var(--ease) both; }
 
 /* A right-hand drawer is the filter sheet: full height, square edge, its own header. */
 .ui-drawer[data-side="right"] { animation: sheet-in-right 220ms var(--ease-out) backwards; }

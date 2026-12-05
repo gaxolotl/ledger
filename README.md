@@ -17,6 +17,29 @@ Ledger UI is a compact design system for React: 46 primitives, all 2,181 Lucide 
 
 State lives in `data-*` and `aria-*` attributes. Floating surfaces mount to a portal and take their position from the trigger they hang off. A press shrinks the painted frame and never moves the glyph inside it.
 
+## Install
+
+```bash
+npm install ledger-ui-react
+```
+
+```tsx
+import { Card, Field, Input, Switch } from "ledger-ui-react";
+import "ledger-ui-react/styles.css";
+
+export function Preferences() {
+  return (
+    <Card title="Preferences" icon="sliders-horizontal">
+      <Field label="Work email" hint="One invite, no reminder emails.">
+        <Input type="email" placeholder="teammate@studio.com" />
+      </Field>
+      <Switch label="Send a welcome email" defaultChecked />
+    </Card>
+  );
+}
+```
+
+`react` and `react-dom` are peers, so the package never brings a second copy of either. `lucide-react` comes with it, which is what makes `<Icon name="layers" />` resolve any of the 2,181 names without a sprite or a setup call. Types are emitted next to the ESM build.
 ## Features
 
 * Foundations
