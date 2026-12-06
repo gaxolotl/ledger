@@ -7,6 +7,8 @@
 <p align="center">The UI library you were looking for. Built on React and TypeScript.</p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@gaxolotl/ledger-ui"><img alt="npm version" src="https://badgen.net/npm/v/@gaxolotl/ledger-ui"></a>
+  <a href="https://github.com/gaxolotl/ledger"><img alt="GitHub gaxolotl/ledger" src="https://badgen.net/badge/github/gaxolotl%2Fledger/blue"></a>
   <img alt="React 18.3" src="https://badgen.net/badge/react/18.3/blue">
   <img alt="TypeScript 5.6" src="https://badgen.net/badge/typescript/5.6/blue">
   <img alt="46 components" src="https://badgen.net/badge/components/46/blue">
