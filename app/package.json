@@ -1,6 +1,6 @@
 {
   "name": "@gaxolotl/ledger-ui",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "A compact React + TypeScript design system: 46 primitives, all 2,181 Lucide icons, one stylesheet.",
   "license": "MIT",
   "type": "module",
