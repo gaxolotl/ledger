@@ -11,6 +11,10 @@ dist-lib/
 .env.local
 *.log
 
+# package-page copies, written at publish time
+app/README.md
+app/LICENSE
+
 # wrangler
 .wrangler/
 

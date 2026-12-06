@@ -20,12 +20,12 @@ State lives in `data-*` and `aria-*` attributes. Floating surfaces mount to a po
 ## Install
 
 ```bash
-npm install ledger-ui-react
+npm install @gaxolotl/ledger-ui
 ```
 
 ```tsx
-import { Card, Field, Input, Switch } from "ledger-ui-react";
-import "ledger-ui-react/styles.css";
+import { Card, Field, Input, Switch } from "@gaxolotl/ledger-ui";
+import "@gaxolotl/ledger-ui/styles.css";
 
 export function Preferences() {
   return (
@@ -40,6 +40,7 @@ export function Preferences() {
 ```
 
 `react` and `react-dom` are peers, so the package never brings a second copy of either. `lucide-react` comes with it, which is what makes `<Icon name="layers" />` resolve any of the 2,181 names without a sprite or a setup call. Types are emitted next to the ESM build.
+
 ## Features
 
 * Foundations

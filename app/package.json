@@ -1,5 +1,5 @@
 {
-  "name": "ledger-ui-react",
+  "name": "@gaxolotl/ledger-ui",
   "version": "2.0.0",
   "description": "A compact React + TypeScript design system: 46 primitives, all 2,181 Lucide icons, one stylesheet.",
   "license": "MIT",
@@ -21,10 +21,14 @@
     "./styles.css": "./dist-lib/ledger-ui.css",
     "./package.json": "./package.json"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/copy-css.mjs",
+    "prepack": "node scripts/prepare-package.mjs",
     "prepublishOnly": "npm run build:lib",
     "preview": "vite preview"
   },
